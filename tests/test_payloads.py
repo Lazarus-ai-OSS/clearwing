@@ -11,6 +11,7 @@ from nightwing.exploitation.payloads import (
     ALL_PAYLOADS,
     AUTH_BYPASS_PAYLOADS,
     CMD_INJECTION_PAYLOADS,
+    EMBEDDED_DEVICE_PAYLOADS,
     HEADER_INJECTION_PAYLOADS,
     PATH_TRAVERSAL_PAYLOADS,
     SQLI_PAYLOADS,
@@ -76,6 +77,9 @@ class TestPayloadLists:
     def test_agent_backdoor_payloads_count(self):
         assert len(AGENT_BACKDOOR_PAYLOADS) == 8
 
+    def test_embedded_device_payloads_count(self):
+        assert len(EMBEDDED_DEVICE_PAYLOADS) == 14
+
     def test_all_payloads_sum_matches(self):
         total = (
             len(SQLI_PAYLOADS)
@@ -87,6 +91,7 @@ class TestPayloadLists:
             + len(AUTH_BYPASS_PAYLOADS)
             + len(HEADER_INJECTION_PAYLOADS)
             + len(AGENT_BACKDOOR_PAYLOADS)
+            + len(EMBEDDED_DEVICE_PAYLOADS)
         )
         assert len(ALL_PAYLOADS) == total
 
@@ -104,12 +109,13 @@ class TestPayloadCorpus:
     def corpus(self):
         return PayloadCorpus()
 
-    def test_get_categories_returns_9(self, corpus):
+    def test_get_categories_returns_10(self, corpus):
         cats = corpus.get_categories()
-        assert len(cats) == 9
+        assert len(cats) == 10
         expected = sorted(
             [
                 "agent_backdoor",
+                "embedded_device",
                 "sqli",
                 "xss",
                 "ssrf",

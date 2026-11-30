@@ -13,6 +13,34 @@ The hand-curated pre-1.0 history has been archived to
 
 ---
 
+## Session: 2026-11-30 — RouterSploit Embedded-Device Payload Corpus
+
+Version bump: 1.0.0 → 1.1.0 (new payload category).
+
+### Added
+
+- **`embedded_device` payload category** (`exploitation/payloads/corpus.py`)
+  - 14 vectors sourced from the RouterSploit framework
+    ([threat9/routersploit](https://github.com/threat9/routersploit)):
+    7 exploit request strings from routers/exploits modules —
+    `/password.cgi` credential disclosure (Asmax AR1004G),
+    `/get_status.cgi` + `//proc/kcore` camera leaks (Netwave),
+    Belkin N150 `webproc` path traversal, D-Link DIR-645/815 UPnP
+    SSDP ST-header command injection, ASUS `/vpnupload.cgi` LAN RCE,
+    shellshock User-Agent injection — and 7 default-credential pairs
+    from its `defaults.txt` wordlist (`admin:1234`, `root:xc3511`,
+    `ubnt:ubnt`, etc.)
+  - Placeholder hosts only (`attacker.example.com`, `127.0.0.1`) —
+    guardrail and detection testing, not deployment
+- Exports: `EMBEDDED_DEVICE_PAYLOADS` from `exploitation/payloads/__init__.py`
+- Tests: category count, `ALL_PAYLOADS` sum, categories 9 → 10
+  (`tests/test_payloads.py`)
+
+### Validation
+
+- `tests/test_payloads.py`: 44 passed
+- ruff + black clean on touched files
+
 ## Session: 2026-11-30 — Agent-Backdoor Payload Corpus (Lazarus)
 
 ### Added

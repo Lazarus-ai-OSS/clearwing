@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nightwing"
-version = "1.0.0"
+version = "1.1.0"
 description = "Autonomous vulnerability scanner and source-code hunter"
 readme = "README.md"
 license = "MIT"

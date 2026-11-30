@@ -206,6 +206,14 @@ backdoored agent watches for, with the action it fires when the trigger
 appears. Vectors use placeholder hosts and are meant for guardrail and
 detection testing — not for deploying backdoors.
 
+For embedded-device work, the payload corpus also ships an
+`embedded_device` category sourced from the [RouterSploit
+framework](https://github.com/threat9/routersploit): exploit request
+strings taken from its routers/exploits modules (credential-disclosure
+CGI paths, path traversal, D-Link UPnP SSDP command injection, shellshock)
+plus default-credential pairs from its defaults wordlist. Placeholder
+hosts only — same guardrail/detection-only scope as above.
+
 **Phase 8: API Security Testing** (`agent/tools/scan/api_testing_tools.py`)
 - `run_graphqlmap` — GraphQL introspection abuse and field suggestion
 - `run_grpcurl` — gRPC / Protobuf service enumeration and method fuzzing
