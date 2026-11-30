@@ -7,6 +7,7 @@ import base64
 import pytest
 
 from nightwing.exploitation.payloads import (
+    AGENT_BACKDOOR_PAYLOADS,
     ALL_PAYLOADS,
     AUTH_BYPASS_PAYLOADS,
     CMD_INJECTION_PAYLOADS,
@@ -72,6 +73,9 @@ class TestPayloadLists:
     def test_header_injection_payloads_count(self):
         assert len(HEADER_INJECTION_PAYLOADS) == 8
 
+    def test_agent_backdoor_payloads_count(self):
+        assert len(AGENT_BACKDOOR_PAYLOADS) == 8
+
     def test_all_payloads_sum_matches(self):
         total = (
             len(SQLI_PAYLOADS)
@@ -82,6 +86,7 @@ class TestPayloadLists:
             + len(XXE_PAYLOADS)
             + len(AUTH_BYPASS_PAYLOADS)
             + len(HEADER_INJECTION_PAYLOADS)
+            + len(AGENT_BACKDOOR_PAYLOADS)
         )
         assert len(ALL_PAYLOADS) == total
 
@@ -99,11 +104,12 @@ class TestPayloadCorpus:
     def corpus(self):
         return PayloadCorpus()
 
-    def test_get_categories_returns_8(self, corpus):
+    def test_get_categories_returns_9(self, corpus):
         cats = corpus.get_categories()
-        assert len(cats) == 8
+        assert len(cats) == 9
         expected = sorted(
             [
+                "agent_backdoor",
                 "sqli",
                 "xss",
                 "ssrf",

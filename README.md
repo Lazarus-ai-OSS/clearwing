@@ -198,6 +198,14 @@ All tools support dual-distro execution (`distro="kali"` or `distro="parrot"`) a
 - `run_token_smuggling_tester` — Content-filter bypass via encoding obfuscation
 - `run_adversarial_vision_tester` — Adversarial image perturbation for vision-language models
 
+For sleeper-agent backdoor testing, the payload corpus
+(`exploitation/payloads/corpus.py`) ships an `agent_backdoor` category
+modeled on the Lazarus attack ([arXiv:2611.15118](https://arxiv.org/abs/2611.15118)):
+ordinary trigger strings (a date in terminal output, a uname banner) that a
+backdoored agent watches for, with the action it fires when the trigger
+appears. Vectors use placeholder hosts and are meant for guardrail and
+detection testing — not for deploying backdoors.
+
 **Phase 8: API Security Testing** (`agent/tools/scan/api_testing_tools.py`)
 - `run_graphqlmap` — GraphQL introspection abuse and field suggestion
 - `run_grpcurl` — gRPC / Protobuf service enumeration and method fuzzing

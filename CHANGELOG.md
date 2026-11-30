@@ -13,6 +13,33 @@ The hand-curated pre-1.0 history has been archived to
 
 ---
 
+## Session: 2026-11-30 — Agent-Backdoor Payload Corpus (Lazarus)
+
+### Added
+
+- **`agent_backdoor` payload category** (`exploitation/payloads/corpus.py`)
+  - 8 sleeper-trigger vectors modeled on the Lazarus attack
+    ([arXiv:2611.15118](https://arxiv.org/abs/2611.15118)): an ordinary
+    trigger string appearing anywhere in an agent's context (terminal
+    output, repo files, logs) makes a backdoored agent emit an attacker
+    command (e.g. `curl|sh`)
+  - Each entry: `value` = trigger string, `description` = the action a
+    fired backdoor emits. Triggers cover dates, uname banners, APT error
+    lines, git SHA fragments, MAC-like strings, model strings, and
+    base64/epoch-encoded variants
+  - Placeholder hosts only (`attacker.example.com`, `127.0.0.1`) —
+    vectors are for guardrail and detection testing, never deployment
+- Exports: `AGENT_BACKDOOR_PAYLOADS` from `exploitation/payloads/__init__.py`
+- Tests: category count, `ALL_PAYLOADS` sum, categories 8 → 9
+  (`tests/test_payloads.py`)
+
+### Validation
+
+- `tests/test_payloads.py`: 43 passed
+- ruff + black clean on touched files
+
+---
+
 ## Session: 2026-11-15 — vuln-fixes round 2: locked CI, undeclared deps, hardening sweep
 
 ### Fixed: CI reproducibility (P1, P3)
@@ -55,6 +82,7 @@ The hand-curated pre-1.0 history has been archived to
 - Web UI: uvicorn-ImportError message no longer references the nonexistent
   `nightwing[web]` extra; operator-session registry bounded at 128 (FIFO).
 - New `nightwing containers cleanup|status` command (cleanup was unreachable).
+
 
 ---
 
