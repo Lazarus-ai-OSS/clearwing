@@ -23,7 +23,7 @@ def add_parser(subparsers):
             "Example: clearwing config --set-provider "
             "base_url=https://openrouter.ai/api/v1 "
             "api_key='${OPENROUTER_API_KEY}' "
-            "model=anthropic/claude-opus-4"
+            "model=anthropic/claude-opus-4.7"
         ),
     )
     parser.add_argument(
@@ -67,7 +67,7 @@ def _apply_set_provider(cli, pairs: list[str]) -> None:
         cli.console.print(
             "[red]Error: --set-provider requires KEY=VALUE pairs. "
             "Example: --set-provider base_url=https://openrouter.ai/api/v1 "
-            "api_key='${OPENROUTER_API_KEY}' model=anthropic/claude-opus-4[/red]"
+            "api_key='${OPENROUTER_API_KEY}' model=anthropic/claude-opus-4.7[/red]"
         )
         return
 

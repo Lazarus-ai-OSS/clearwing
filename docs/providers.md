@@ -163,8 +163,8 @@ host, keep `adapter: openai_resp`.
 
 OpenRouter routes your request to the specific model you name.
 Model names follow the `provider/model` convention:
-`anthropic/claude-opus-4`, `openai/gpt-4o`, `meta-llama/llama-3.3-70b-instruct`,
-`google/gemini-2.0-flash`, `mistralai/mixtral-8x22b-instruct`, etc.
+`anthropic/claude-opus-4.7`, `openai/gpt-4o`, `meta-llama/llama-3.3-70b-instruct`,
+`google/gemini-3.5-flash`, `mistralai/mixtral-8x22b-instruct`, etc.
 
 ### Per-command (flags)
 
@@ -172,7 +172,7 @@ Model names follow the `provider/model` convention:
 clearwing sourcehunt /path/to/repo \
     --base-url https://openrouter.ai/api/v1 \
     --api-key "$OPENROUTER_API_KEY" \
-    --model anthropic/claude-opus-4
+    --model anthropic/claude-opus-4.7
 ```
 
 ### Per-session (env vars)
@@ -180,7 +180,7 @@ clearwing sourcehunt /path/to/repo \
 ```bash
 export CLEARWING_BASE_URL=https://openrouter.ai/api/v1
 export CLEARWING_API_KEY=$OPENROUTER_API_KEY
-export CLEARWING_MODEL=anthropic/claude-opus-4
+export CLEARWING_MODEL=anthropic/claude-opus-4.7
 
 # Every command picks this up automatically
 clearwing interactive
@@ -193,7 +193,7 @@ clearwing sourcehunt /path/to/repo
 clearwing config --set-provider \
     base_url=https://openrouter.ai/api/v1 \
     api_key='${OPENROUTER_API_KEY}' \
-    model=anthropic/claude-opus-4
+    model=anthropic/claude-opus-4.7
 ```
 
 This writes `~/.clearwing/config.yaml` with:
@@ -202,7 +202,7 @@ This writes `~/.clearwing/config.yaml` with:
 provider:
   base_url: https://openrouter.ai/api/v1
   api_key: ${OPENROUTER_API_KEY}
-  model: anthropic/claude-opus-4
+  model: anthropic/claude-opus-4.7
   adapter: openai
 ```
 
@@ -429,10 +429,10 @@ routes:
   sourcehunt_exploit: openrouter
 
 task_models:
-  ranker: anthropic/claude-haiku-4-5
-  hunter: anthropic/claude-opus-4
+  ranker: anthropic/claude-haiku-4.5
+  hunter: anthropic/claude-opus-4.7
   verifier: qwen2.5-coder:32b
-  sourcehunt_exploit: anthropic/claude-opus-4
+  sourcehunt_exploit: anthropic/claude-opus-4.7
 ```
 
 The verifier-on-a-different-provider pattern is specifically called

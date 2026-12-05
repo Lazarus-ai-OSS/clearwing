@@ -249,6 +249,24 @@ class TestDefaultModelGuessing:
         ep = resolve_llm_endpoint(cli_base_url="https://example.com/api/v1", config_provider={})
         assert ep.model == "default"
 
+    def test_openrouter_defaults_use_served_model_ids(self, clean_env):
+        # OpenRouter dropped anthropic/claude-opus-4 and anthropic/claude-sonnet-4
+        # after the 2026-06-15 retirement, and spells Haiku 4.5 with a dot.
+        from clearwing.providers.catalog import preset_by_key
+
+        ep = resolve_llm_endpoint(cli_base_url="https://openrouter.ai/api/v1", config_provider={})
+        assert ep.model == "anthropic/claude-sonnet-4.6"
+
+        preset = preset_by_key("openrouter")
+        assert preset.default_model == "anthropic/claude-opus-4.7"
+        assert preset.tier_models == {
+            "small": "anthropic/claude-haiku-4.5",
+            "mid": "anthropic/claude-sonnet-4.6",
+            "large": "anthropic/claude-opus-4.7",
+        }
+        retired = {"anthropic/claude-opus-4", "anthropic/claude-sonnet-4", "anthropic/claude-haiku-4-5"}
+        assert not retired & set(preset.alt_models)
+
 
 # --- api_key placeholder for key-less backends ----------------------------
 
