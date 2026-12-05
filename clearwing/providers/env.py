@@ -81,7 +81,7 @@ class LLMEndpoint:
         provider: "anthropic" | "openai_compat" | "openai_codex" | "ollama" — decides
                   which native transport configuration handles the actual call.
         model:    The model identifier as the provider expects it
-                  (e.g. "claude-sonnet-4-6", "anthropic/claude-opus-4"
+                  (e.g. "claude-sonnet-4-6", "anthropic/claude-opus-4.7"
                   for OpenRouter, "llama3:70b" for Ollama, "gpt-4o"
                   for OpenAI direct).
         base_url: The HTTP endpoint to dispatch against. None for
@@ -520,7 +520,7 @@ def _default_openai_compat_model(base_url: str) -> str:
     """
     host = base_url.lower()
     if "openrouter.ai" in host:
-        return "anthropic/claude-sonnet-4"
+        return "anthropic/claude-sonnet-4.6"
     if "localhost:11434" in host or "127.0.0.1:11434" in host:
         # Ollama default — assume a recent coder model is pulled
         return "qwen2.5-coder:32b"

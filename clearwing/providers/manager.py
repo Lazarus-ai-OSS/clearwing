@@ -260,7 +260,7 @@ class ProviderManager:
         """Build a ProviderManager that routes every task to one endpoint.
 
         The common case: operator sets `--base-url https://openrouter.ai/api/v1
-        --model anthropic/claude-opus-4 --api-key sk-or-...` (or the
+        --model anthropic/claude-opus-4.7 --api-key sk-or-...` (or the
         `CLEARWING_BASE_URL` / `CLEARWING_MODEL` / `CLEARWING_API_KEY`
         env triple), and every sourcehunt task (ranker / hunter /
         verifier / sourcehunt_exploit / default) dispatches against
@@ -283,7 +283,7 @@ class ProviderManager:
             provider:                  # single-endpoint mode
               base_url: https://...
               api_key: ${ENV_VAR}
-              model: anthropic/claude-opus-4
+              model: anthropic/claude-opus-4.7
 
             # OR
 
@@ -303,9 +303,9 @@ class ProviderManager:
               sourcehunt_exploit: openrouter
 
             task_models:
-              hunter: anthropic/claude-opus-4
+              hunter: anthropic/claude-opus-4.7
               verifier: qwen2.5-coder:32b
-              ranker: anthropic/claude-haiku-4-5
+              ranker: anthropic/claude-haiku-4.5
         """
         # Role mode: pick provider(s) by preset key, auto-fill every role from
         # their tier ladders. `roles:` / `task_models:` overrides still apply.

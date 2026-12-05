@@ -102,8 +102,8 @@ tier_models={
 },
 # openrouter
 tier_models={
-    "small": "anthropic/claude-haiku-4-5",
-    "mid":   "anthropic/claude-sonnet-4",
+    "small": "anthropic/claude-haiku-4.5",
+    "mid":   "anthropic/claude-sonnet-4.6",
     "large": "anthropic/claude-opus-4.7",
 },
 # ollama (local)
