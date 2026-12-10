@@ -535,6 +535,8 @@ def _default_openai_compat_model(base_url: str) -> str:
         return "gpt-4o"
     if "api.deepseek.com" in host:
         return "deepseek-chat"
+    if "api.nodecode.ai" in host:
+        return "nodecode-cyber-v1"
     # Catch-all
     return "default"
 
