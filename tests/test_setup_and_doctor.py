@@ -86,6 +86,20 @@ class TestProviderCatalog:
         assert preset.provider_adapter == "openai"
         assert preset.is_openai_compat
 
+    def test_nodecode_preset(self):
+        preset = preset_by_key("nodecode")
+        assert preset is not None
+        assert preset.display_name == "Nodecode"
+        assert preset.docs_url == "https://nodecode.ai/docs/cyber"
+        assert preset.default_base_url == "https://api.nodecode.ai/v1"
+        assert preset.default_model == "nodecode-cyber-v1"
+        assert preset.api_key_env_var == "NODECODE_API_KEY"
+        assert preset.provider_adapter == "openai"
+        assert preset.is_openai_compat
+        assert preset.model_for_tier("small") == "nodecode-cyber-v1"
+        assert preset.model_for_tier("mid") == "nodecode-cyber-v1"
+        assert preset.model_for_tier("large") == "nodecode-cyber-v1"
+
     def test_openai_oauth_preset_is_not_openai_compat(self):
         preset = preset_by_key("openai-oauth")
         assert preset is not None
@@ -310,6 +324,34 @@ class TestWriteConfig:
                 "adapter": "openai_codex",
             }
         }
+
+    def test_nodecode_writes_provider_section_and_env_default_model(self, tmp_cli):
+        from clearwing.providers.env import resolve_llm_endpoint
+
+        preset = preset_by_key("nodecode")
+        assert preset is not None
+        _write_config(
+            tmp_cli,
+            preset,
+            base_url=preset.default_base_url,
+            api_key_literal="${NODECODE_API_KEY}",
+            model=preset.default_model,
+        )
+        data = yaml.safe_load(tmp_cli.config.DEFAULT_CONFIG_PATH.read_text())
+        assert data == {
+            "provider": {
+                "base_url": "https://api.nodecode.ai/v1",
+                "api_key": "${NODECODE_API_KEY}",
+                "model": "nodecode-cyber-v1",
+                "adapter": "openai",
+            }
+        }
+        ep = resolve_llm_endpoint(
+            cli_base_url="https://api.nodecode.ai/v1",
+            cli_api_key="sk-nc-test-key",
+        )
+        assert ep.provider == "openai_compat"
+        assert ep.model == "nodecode-cyber-v1"
 
 
 # --- Doctor: DoctorCheck + DoctorSection aggregation ---------------------

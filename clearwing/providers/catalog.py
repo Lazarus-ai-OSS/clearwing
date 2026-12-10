@@ -342,6 +342,22 @@ PROVIDER_PRESETS: tuple[ProviderPreset, ...] = (
         provider_adapter="anthropic",
     ),
     ProviderPreset(
+        key="nodecode",
+        display_name="Nodecode",
+        description="Cyber v1 security model via OpenAI-compatible API "
+        "(1M context, Zero Data Retention).",
+        docs_url="https://nodecode.ai/docs/cyber",
+        default_base_url="https://api.nodecode.ai/v1",
+        default_model="nodecode-cyber-v1",
+        api_key_env_var="NODECODE_API_KEY",
+        tier_models={
+            "small": "nodecode-cyber-v1",
+            "mid": "nodecode-cyber-v1",
+            "large": "nodecode-cyber-v1",
+        },
+        provider_adapter="openai",
+    ),
+    ProviderPreset(
         key="custom",
         display_name="Custom OpenAI-compatible endpoint (/v1/chat/completions)",
         description="Any service that speaks `/v1/chat/completions` — vLLM, "

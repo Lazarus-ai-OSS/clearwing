@@ -22,6 +22,8 @@ Backends covered below:
   anything that speaks `/v1/chat/completions` (`openai` adapter).
 - **MiniMax** — M2.7 / M2.5 via the Anthropic-compatible endpoint
   (`anthropic` adapter at `api.minimax.io/anthropic`).
+- **Nodecode** - Cyber v1 security model via `/v1/chat/completions`
+  (`openai` adapter at `api.nodecode.ai/v1`).
 - **Ollama** — local models via the native rust-genai Ollama adapter
   (`ollama` adapter at `http://localhost:11434`, no `/v1` suffix).
 - **Gemini** — reserved for when a Gemini preset is added; adapter
@@ -394,6 +396,55 @@ provider:
   adapter: anthropic
 ```
 
+## Nodecode
+
+[Nodecode Cyber v1](https://nodecode.ai/docs/cyber) is an OpenAI-compatible
+endpoint built for security research and vulnerability discovery with a
+1M-token context window and Zero Data Retention. Grab a key from
+[Nodecode](https://nodecode.ai/account/keys) (keys start with `sk-nc-`) and
+point Clearwing at it with the `openai` adapter, or run
+`clearwing setup --provider nodecode`.
+
+### Per-command (flags)
+
+```bash
+clearwing sourcehunt /path/to/repo \
+    --base-url https://api.nodecode.ai/v1 \
+    --api-key "$NODECODE_API_KEY" \
+    --model nodecode-cyber-v1
+```
+
+### Per-session (env vars)
+
+```bash
+export CLEARWING_BASE_URL=https://api.nodecode.ai/v1
+export CLEARWING_API_KEY=$NODECODE_API_KEY
+export CLEARWING_MODEL=nodecode-cyber-v1
+
+# Every command picks this up automatically
+clearwing interactive
+clearwing sourcehunt /path/to/repo
+```
+
+### Persistent (config file)
+
+```bash
+clearwing config --set-provider \
+    base_url=https://api.nodecode.ai/v1 \
+    api_key='${NODECODE_API_KEY}' \
+    model=nodecode-cyber-v1
+```
+
+This writes `~/.clearwing/config.yaml` with:
+
+```yaml
+provider:
+  base_url: https://api.nodecode.ai/v1
+  api_key: ${NODECODE_API_KEY}
+  model: nodecode-cyber-v1
+  adapter: openai
+```
+
 ## Per-task routing (advanced)
 
 For source-hunt runs, Clearwing has five distinct tasks:
@@ -464,6 +515,7 @@ Models that definitely work (tested during Phase 5):
 - Ollama (qwen2.5-coder:32b, llama3.3:70b with function-calling prompts)
 - Groq: `llama-3.3-70b-versatile`, `qwen-2.5-coder-32b`
 - Together: `meta-llama/Meta-Llama-3.3-70B-Instruct-Turbo`
+- Nodecode: `nodecode-cyber-v1`
 
 If a model Clearwing hits doesn't support tool calling, the first
 tool dispatch will fail with a LangChain `tool_calls` attribute

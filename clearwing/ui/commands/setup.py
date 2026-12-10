@@ -49,7 +49,7 @@ def add_parser(subparsers):
         help=(
             "Skip the menu and configure this provider directly "
             "(e.g. openrouter, orcarouter, ollama, lmstudio, anthropic, openai, "
-            "openai-oauth, together, groq, deepseek, fireworks, custom)"
+            "openai-oauth, together, groq, deepseek, fireworks, nodecode, custom)"
         ),
     )
     parser.add_argument(
