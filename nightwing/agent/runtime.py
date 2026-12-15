@@ -18,6 +18,7 @@ from nightwing.data.memory import ContextSummarizer, EpisodicMemory
 from nightwing.llm.chat import BaseMessage, SystemMessage, ToolMessage, extract_text_content
 from nightwing.observability.telemetry import CostTracker
 from nightwing.safety.audit import AuditLogger
+from nightwing.safety.engagement import RoE
 from nightwing.safety.guardrails import InputGuardrail, OutputGuardrail
 
 from .protocols import KnowledgeGraphPopulator, LLMInvokable, StateUpdater, SystemPromptFactory
@@ -102,6 +103,8 @@ class NativeAgentGraph:
         knowledge_graph_populator_fn: KnowledgeGraphPopulator | None,
         input_guardrail_tool_names: set[str] | frozenset[str],
         output_guardrail_tool_names: set[str] | frozenset[str],
+        quarantine_tool_names: set[str] | frozenset[str],
+        roe: RoE | None = None,
         enable_cost_tracker: bool,
         enable_episodic_memory: bool,
         enable_audit: bool,
@@ -119,6 +122,8 @@ class NativeAgentGraph:
         self.knowledge_graph_populator_fn = knowledge_graph_populator_fn
         self.input_guardrail_tool_names = set(input_guardrail_tool_names)
         self.output_guardrail_tool_names = set(output_guardrail_tool_names)
+        self.quarantine_tool_names = set(quarantine_tool_names)
+        self.roe = roe if roe is not None else RoE.load()
         self.on_text_delta: Callable[[str], None] | None = None
         self._state: dict[str, dict[str, Any]] = {}
         self._pending: dict[str, _PendingToolResume | None] = {}
@@ -293,14 +298,14 @@ class NativeAgentGraph:
             if self.event_bus:
                 self.event_bus.emit(EventType.TOOL_START, {"tool": tool_name, "args": tool_args})
 
-            if self.output_guardrail and tool_name in self.output_guardrail_tool_names:
-                command = tool_args.get("command", "")
-                result = self.output_guardrail.check_command(command)
-                if not result.passed and self.event_bus:
-                    self.event_bus.emit_message(f"Guardrail blocked: {result.reason}", "warning")
+            blocked = self._roe_block(state, tool_name, tool_args)
+            if blocked is None:
+                blocked = self._command_block(tool_name, tool_args)
 
             tool = self.tools.get(tool_name)
-            if tool is None:
+            if blocked is not None:
+                content = json.dumps({"error": "tool blocked", **blocked})
+            elif tool is None:
                 content = json.dumps({"error": f"unknown tool: {tool_name}"})
             else:
                 try:
@@ -320,6 +325,9 @@ class NativeAgentGraph:
             if not isinstance(content, str):
                 content = json.dumps(content)
 
+            if tool_name in self.quarantine_tool_names:
+                content = f"<UNTRUSTED_TOOL_OUTPUT>\n{content}\n</UNTRUSTED_TOOL_OUTPUT>"
+
             message = ToolMessage(
                 content=content,
                 name=tool_name,
@@ -327,7 +335,10 @@ class NativeAgentGraph:
             )
             result_messages.append(message)
 
-            if self.input_guardrail and tool_name in self.input_guardrail_tool_names:
+            if self.input_guardrail and (
+                tool_name in self.input_guardrail_tool_names
+                or tool_name in self.quarantine_tool_names
+            ):
                 gr = self.input_guardrail.check(content)
                 if not gr.passed and self.event_bus:
                     self.event_bus.emit_message(f"Input guardrail warning: {gr.reason}", "warning")
@@ -386,6 +397,46 @@ class NativeAgentGraph:
 
         events.append(dict(state))
         return events, False
+
+    def _roe_block(
+        self, state: dict[str, Any], tool_name: str, tool_args: dict[str, Any]
+    ) -> dict[str, Any] | None:
+        """Return block details when the RoE denies this call, else None."""
+        if self.roe is None:
+            return None
+        verdict = self.roe.check(state.get("target"))
+        if not verdict.passed:
+            if self.event_bus:
+                self.event_bus.emit_message(f"RoE blocked {tool_name}: {verdict.reason}", "warning")
+            return {"reason": f"rules of engagement: {verdict.reason}"}
+        for key in ("target", "host", "ip"):
+            value = tool_args.get(key)
+            if not isinstance(value, str) or not value.strip():
+                continue
+            verdict = self.roe.check_target(value)
+            if not verdict.passed:
+                if self.event_bus:
+                    self.event_bus.emit_message(
+                        f"RoE blocked {tool_name}: {verdict.reason}", "warning"
+                    )
+                return {"reason": f"rules of engagement: {verdict.reason}", "argument": key}
+        return None
+
+    def _command_block(self, tool_name: str, tool_args: dict[str, Any]) -> dict[str, Any] | None:
+        """Return block details when a dangerous command must not execute, else None.
+
+        Critical/high severities block execution; warnings stay audible but
+        allow the call (matching the pre-existing warn-only behavior).
+        """
+        if not self.output_guardrail or tool_name not in self.output_guardrail_tool_names:
+            return None
+        verdict = self.output_guardrail.check_command(tool_args.get("command", ""))
+        if not verdict.passed:
+            if self.event_bus:
+                self.event_bus.emit_message(f"Guardrail blocked: {verdict.reason}", "warning")
+            if verdict.severity in ("critical", "high"):
+                return {"reason": f"guardrail: {verdict.reason}", "severity": verdict.severity}
+        return None
 
     async def _ainvoke_tool(
         self, tool: AgentTool, arguments: dict[str, Any], resume_decision: object

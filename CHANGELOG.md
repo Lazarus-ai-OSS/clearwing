@@ -13,6 +13,47 @@ The hand-curated pre-1.0 history has been archived to
 
 ---
 
+## Session: 2026-12-15 — Machine RoE + Untrusted-Output Quarantine
+
+Feature branch `feat/roe-and-output-quarantine` (Decepticon-parity safety
+review).
+
+### Added
+
+- **`nightwing/safety/engagement.py`** — machine-enforced Rules of
+  Engagement (`RoE`): target allowlist (IP/CIDR/hostname with subdomain
+  matching, URL and `host:port` parsing), authorized time window, blackout
+  windows. Loaded from `<nightwing_home>/roe.json` (override:
+  `$NIGHTWING_ROE_FILE`); malformed/unreadable config deny-alls.
+- NativeAgentGraph `roe` + `quarantine_tool_names` (default
+  `kali_execute`/`parrot_execute`) kwargs, threaded through
+  `build_react_graph`/`create_agent`.
+- Tests: `tests/test_engagement_roe.py` (22 tests — unit + runtime
+  enforcement + quarantine).
+
+### Changed
+
+- Tool execution path (`agent/runtime.py:_arun_tool_calls`) now
+  deny-by-default when an RoE exists: state target and structured
+  `target`/`host`/`ip` tool args are checked before any tool runs.
+- **Output guardrail now actually blocks**: critical/high dangerous
+  commands (e.g. `rm -rf`, exfil chains) no longer execute — previously
+  the check only emitted a warning and ran the command anyway; warnings
+  keep the pre-existing allow-with-audit behavior.
+- Quarantined tool output is wrapped in an
+  `<UNTRUSTED_TOOL_OUTPUT>` envelope and scanned by the input guardrail
+  so hostile shell/banner content cannot re-author the agent.
+
+### Validation
+
+- `tests/test_engagement_roe.py: 22 passed`
+- Focused: `tests/test_agent.py` + `test_agent_internals.py` +
+  `test_operator.py` + `test_engagement_roe.py` + `test_guardrails.py` +
+  `test_graph_refactor.py` — `163 passed`
+- `ruff check nightwing/ tests/` clean; `ruff format` applied.
+
+---
+
 ## Session: 2026-11-30 — RouterSploit Embedded-Device Payload Corpus
 
 Version bump: 1.0.0 → 1.1.0 (new payload category).

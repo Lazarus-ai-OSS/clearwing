@@ -41,6 +41,11 @@ _DEFAULT_PENTEST_GUARDRAIL_TOOLS = frozenset(
 
 _DEFAULT_OUTPUT_GUARDRAIL_TOOLS = frozenset({"kali_execute", "parrot_execute"})
 
+# Tool outputs that are attacker-influenceable (shell stdout/banner grabs):
+# wrapped in an <UNTRUSTED_TOOL_OUTPUT> envelope so hostile content cannot
+# re-author the agent's instructions.
+_DEFAULT_QUARANTINE_TOOLS = frozenset({"kali_execute", "parrot_execute"})
+
 
 def build_react_graph(
     llm_with_tools: ChatModel,
@@ -54,6 +59,8 @@ def build_react_graph(
     knowledge_graph_populator_fn=None,
     input_guardrail_tool_names=None,
     output_guardrail_tool_names=None,
+    quarantine_tool_names=None,
+    roe=None,
     enable_cost_tracker: bool = True,
     enable_episodic_memory: bool = True,
     enable_audit: bool = True,
@@ -72,6 +79,8 @@ def build_react_graph(
         input_guardrail_tool_names = _DEFAULT_PENTEST_GUARDRAIL_TOOLS
     if output_guardrail_tool_names is None:
         output_guardrail_tool_names = _DEFAULT_OUTPUT_GUARDRAIL_TOOLS
+    if quarantine_tool_names is None:
+        quarantine_tool_names = _DEFAULT_QUARANTINE_TOOLS
 
     return NativeAgentGraph(
         llm_with_tools=llm_with_tools,
@@ -83,6 +92,8 @@ def build_react_graph(
         knowledge_graph_populator_fn=knowledge_graph_populator_fn,
         input_guardrail_tool_names=input_guardrail_tool_names,
         output_guardrail_tool_names=output_guardrail_tool_names,
+        quarantine_tool_names=quarantine_tool_names,
+        roe=roe,
         enable_cost_tracker=enable_cost_tracker,
         enable_episodic_memory=enable_episodic_memory,
         enable_audit=enable_audit,
